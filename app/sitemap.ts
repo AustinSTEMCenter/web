@@ -7,7 +7,7 @@ import { site } from "@/lib/data/site";
 const pages = [
   "/",
   "/about",
-  "/about/financials-and-governance",
+  "/about/atx-robotics",
   "/programs",
   "/programs/labs",
   "/programs/after-school-clubs",

@@ -188,7 +188,7 @@ export default function AboutPage() {
             nonprofit (EIN {site.ein}). Our legal structure, tax documents, and
             governance details are all in one place.
           </p>
-          <Link href="/about/financials-and-governance" className="text-link mt-3 inline-block">
+          <Link href="/about/atx-robotics" className="text-link mt-3 inline-block">
             financials &amp; governance →
           </Link>
         </NoteCard>

@@ -5,7 +5,7 @@ import { NoteCard, PageIntro, SectionHeading } from "@/components/notebook";
 import { publishedDocuments, site } from "@/lib/data/site";
 
 export const metadata: Metadata = {
-  alternates: { canonical: "/about/financials-and-governance" },
+  alternates: { canonical: "/about/atx-robotics" },
   title: "Financials and Governance",
   description: `Austin STEM Center is operated by ${site.legalName}, a Texas nonprofit corporation and 501(c)(3) organization (EIN ${site.ein}). Legal structure, tax documents, and governance.`,
 };
