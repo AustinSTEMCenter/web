@@ -39,15 +39,16 @@ export const labs: LabSession[] = [
       "What can sound show us? Students explore how vibrations create sound and how sound can be represented visually, building skills in scientific observation, pattern recognition, and creative problem-solving.",
   },
   {
-    name: "Design Challenge: Build a Mechanical Snow Globe",
-    slug: "mechanical-snow-globe",
+    name: "Cardboard Design Challenge: Build an Ornament",
+    slug: "cardboard-ornament",
+    registerUrl: "https://givebutter.com/cardboard-ornaments",
     date: "2026-12-06",
     time: "1:00–4:00 pm",
     ages: "Ages 13–15",
     price: "$75",
     capacity: 10,
     description:
-      "Shake up a winter classic! Students design and build a snow globe that moves on its own, using gears, cranks, and simple mechanisms to bring a wintry scene to life while testing and refining their designs.",
+      "Give engineering a festive twist! Students design and build a cardboard ornament, using measurement, geometry, and creative construction to test and improve their holiday designs.",
   },
   {
     name: "Intro to Physical Computing: Holiday Edition",
