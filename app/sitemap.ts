@@ -20,6 +20,7 @@ const pages = [
   "/contact",
   "/blog",
   "/frckickoff",
+  "/calipers",
   "/waivers",
   "/privacy-policy",
   "/terms-and-conditions",
