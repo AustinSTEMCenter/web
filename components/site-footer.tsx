@@ -71,7 +71,7 @@ export function SiteFooter() {
               newsletter
             </a>
             <Link href="/about/atx-robotics" className="underline decoration-brand-blue/50 underline-offset-[3px]">
-              ATX Robotics
+              financials &amp; governance
             </Link>
           </p>
         </div>
