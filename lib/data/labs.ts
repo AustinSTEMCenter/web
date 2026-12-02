@@ -39,8 +39,8 @@ export const labs: LabSession[] = [
       "What can sound show us? Students explore how vibrations create sound and how sound can be represented visually, building skills in scientific observation, pattern recognition, and creative problem-solving.",
   },
   {
-    name: "Cardboard Design Challenge: Build an Ornament",
-    slug: "cardboard-ornament",
+    name: "Cardboard Design Challenge: Build a 2D Snow Globe",
+    slug: "cardboard-snow-globe",
     registerUrl: "https://givebutter.com/cardboard-ornaments",
     date: "2026-12-06",
     time: "1:00–4:00 pm",
@@ -48,7 +48,7 @@ export const labs: LabSession[] = [
     price: "$75",
     capacity: 10,
     description:
-      "Give engineering a festive twist! Students design and build a cardboard ornament, using measurement, geometry, and creative construction to test and improve their holiday designs.",
+      "Give engineering a festive twist! Students design and build a 2D cardboard snow globe, using measurement, geometry, and creative construction to test and improve their holiday designs.",
   },
   {
     name: "Intro to Physical Computing: Holiday Edition",
