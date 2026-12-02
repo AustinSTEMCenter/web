@@ -8,9 +8,9 @@ import {
   SectionHeading,
   Stamp,
 } from "@/components/notebook";
+import { NewsletterForm } from "@/components/newsletter-form";
 import { facilities } from "@/lib/data/facilities";
 import { getProgram, programs } from "@/lib/data/programs";
-import { site } from "@/lib/data/site";
 
 export const metadata: Metadata = {
   title: {
@@ -339,15 +339,15 @@ export default function Home() {
       */}
 
       {/* newsletter */}
-      <section className="pt-24">
+      <section id="newsletter" className="pt-24">
         <div className="tape relative -rotate-[0.4deg] border border-ink/18 bg-card px-8 py-7 shadow-[4px_5px_0_rgba(56,52,42,0.12)] max-md:px-5">
           <span
             aria-hidden
-            className="pointer-events-none absolute -top-5 right-8 hidden md:block"
+            className="pointer-events-none absolute -top-5 right-8 hidden lg:block"
           >
             <PaperPlane className="h-11 -rotate-6 text-brand-blue/50" />
           </span>
-          <div className="md:flex md:items-center md:justify-between md:gap-10">
+          <div className="lg:flex lg:items-start lg:justify-between lg:gap-10">
             <div>
               <p className="mb-2 font-hand text-[21px] text-brand-blue">
                 stay in the loop
@@ -359,15 +359,16 @@ export default function Home() {
                 Camp registration dates, new programs, upcoming events, and
                 stories from the center, straight from us.
               </p>
+              <p className="mt-5 font-hand text-[22px] text-rust">
+                no spam, promise.
+              </p>
+              <p className="mt-0.5 text-[14.5px] text-ink-soft">
+                Just the good stuff. Unsubscribe anytime.
+              </p>
             </div>
-            <a
-              href={site.newsletterUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn btn-rust mt-5 shrink-0 md:mt-0"
-            >
-              Join our newsletter →
-            </a>
+            <div className="mt-6 max-w-[520px] lg:mt-0 lg:w-[440px] lg:shrink-0">
+              <NewsletterForm />
+            </div>
           </div>
         </div>
       </section>

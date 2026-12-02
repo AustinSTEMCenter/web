@@ -62,14 +62,9 @@ export function SiteFooter() {
             <a href={site.donateUrl} className="underline decoration-brand-blue/50 underline-offset-[3px]">
               donate
             </a>
-            <a
-              href={site.newsletterUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="underline decoration-brand-blue/50 underline-offset-[3px]"
-            >
+            <Link href="/#newsletter" className="underline decoration-brand-blue/50 underline-offset-[3px]">
               newsletter
-            </a>
+            </Link>
             <Link href="/about/atx-robotics" className="underline decoration-brand-blue/50 underline-offset-[3px]">
               financials &amp; governance
             </Link>
