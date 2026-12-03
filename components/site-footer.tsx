@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { NewsletterSignup } from "@/components/newsletter-signup";
 import { site } from "@/lib/data/site";
 
 export function SiteFooter() {
@@ -62,9 +63,11 @@ export function SiteFooter() {
             <a href={site.donateUrl} className="underline decoration-brand-blue/50 underline-offset-[3px]">
               donate
             </a>
-            <Link href="/#newsletter" className="underline decoration-brand-blue/50 underline-offset-[3px]">
+            <NewsletterSignup
+              href="/#newsletter"
+              className="underline decoration-brand-blue/50 underline-offset-[3px]">
               newsletter
-            </Link>
+            </NewsletterSignup>
             <Link href="/about/atx-robotics" className="underline decoration-brand-blue/50 underline-offset-[3px]">
               financials &amp; governance
             </Link>

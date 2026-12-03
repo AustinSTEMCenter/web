@@ -5,7 +5,7 @@ import { submitContact, type ContactState } from "@/app/contact/actions";
 import { Stamp } from "@/components/notebook";
 
 const inputClass =
-  "mt-1.5 w-full border border-ink/25 bg-card px-3 py-2.5 shadow-[2px_2px_0_rgba(56,52,42,0.08)] outline-none focus:border-brand-blue";
+  "mt-1.5 w-full border border-ink/25 bg-card px-3 py-2.5 text-[16px] shadow-[2px_2px_0_rgba(56,52,42,0.08)] outline-none focus:border-brand-blue";
 
 const initialState: ContactState = { status: "idle" };
 
