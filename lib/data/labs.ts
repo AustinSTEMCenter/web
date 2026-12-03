@@ -53,6 +53,7 @@ export const labs: LabSession[] = [
   {
     name: "Intro to Physical Computing: Holiday Edition",
     slug: "physical-computing-holiday",
+    registerUrl: "https://givebutter.com/holiday-physical-computing",
     date: "2026-12-13",
     time: "1:00–4:00 pm",
     ages: "Ages 10–12",
