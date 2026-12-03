@@ -16,7 +16,7 @@ import {
 } from "@/lib/data/field-trip-availability";
 
 const inputClass =
-  "mt-1.5 w-full border border-ink/25 bg-card px-3 py-2.5 shadow-[2px_2px_0_rgba(56,52,42,0.08)] outline-none focus:border-brand-blue";
+  "mt-1.5 w-full border border-ink/25 bg-card px-3 py-2.5 text-[16px] shadow-[2px_2px_0_rgba(56,52,42,0.08)] outline-none focus:border-brand-blue";
 const labelClass = "block text-[15px]";
 const stepClass =
   "text-[15px] font-semibold tracking-[0.08em] uppercase text-ink-soft";

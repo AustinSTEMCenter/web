@@ -8,7 +8,7 @@ import {
   SectionHeading,
   Stamp,
 } from "@/components/notebook";
-import { NewsletterForm } from "@/components/newsletter-form";
+import { NewsletterSignup } from "@/components/newsletter-signup";
 import { facilities } from "@/lib/data/facilities";
 import { getProgram, programs } from "@/lib/data/programs";
 
@@ -86,6 +86,30 @@ export default function Home() {
               </div>
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* newsletter — a slim taped note; the form itself opens in a popup */}
+      <section id="newsletter" className="pt-9">
+        <div className="tape relative mx-auto flex max-w-[900px] -rotate-[0.4deg] items-center justify-between gap-x-6 gap-y-3 border border-ink/18 bg-card py-3 pr-4 pl-5 shadow-[3px_4px_0_rgba(56,52,42,0.1)] max-sm:flex-col max-sm:px-4 max-sm:pt-5 max-sm:pb-4 max-sm:text-center">
+          <div className="flex items-center gap-3">
+            <span aria-hidden className="shrink-0 max-sm:hidden">
+              <PaperPlane className="h-7 -rotate-6 text-brand-blue/60" />
+            </span>
+            {/* when the line runs out of room, the sentence wraps under the
+                note rather than under the plane */}
+            <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-[16px] leading-snug max-sm:justify-center">
+              <span className="font-hand text-[22px] leading-none text-brand-blue">
+                stay in the loop
+              </span>
+              <span className="text-balance">
+                Join our newsletter for updates on our programs and events.
+              </span>
+            </p>
+          </div>
+          <NewsletterSignup className="btn btn-outline shrink-0">
+            Sign up →
+          </NewsletterSignup>
         </div>
       </section>
 
@@ -337,41 +361,6 @@ export default function Home() {
         </p>
       </section>
       */}
-
-      {/* newsletter */}
-      <section id="newsletter" className="pt-24">
-        <div className="tape relative -rotate-[0.4deg] border border-ink/18 bg-card px-8 py-7 shadow-[4px_5px_0_rgba(56,52,42,0.12)] max-md:px-5">
-          <span
-            aria-hidden
-            className="pointer-events-none absolute -top-5 right-8 hidden lg:block"
-          >
-            <PaperPlane className="h-11 -rotate-6 text-brand-blue/50" />
-          </span>
-          <div className="lg:flex lg:items-start lg:justify-between lg:gap-10">
-            <div>
-              <p className="mb-2 font-hand text-[21px] text-brand-blue">
-                stay in the loop
-              </p>
-              <SectionHeading>
-                Get <span className="hl">center news</span> in your inbox.
-              </SectionHeading>
-              <p className="mt-3 max-w-[52ch] text-[16px] leading-relaxed text-pretty text-ink-soft">
-                Camp registration dates, new programs, upcoming events, and
-                stories from the center, straight from us.
-              </p>
-              <p className="mt-5 font-hand text-[22px] text-rust">
-                no spam, promise.
-              </p>
-              <p className="mt-0.5 text-[14.5px] text-ink-soft">
-                Just the good stuff. Unsubscribe anytime.
-              </p>
-            </div>
-            <div className="mt-6 max-w-[520px] lg:mt-0 lg:w-[440px] lg:shrink-0">
-              <NewsletterForm />
-            </div>
-          </div>
-        </div>
-      </section>
     </>
   );
 }
