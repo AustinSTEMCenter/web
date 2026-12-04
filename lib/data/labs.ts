@@ -1,6 +1,8 @@
 export type LabSession = {
   name: string;
   slug: string;
+  /** short title for the /calendar chip, when `name` is too long for a day cell */
+  shortName?: string;
   /** "YYYY-MM-DD", Austin local time */
   date: string;
   time: string;
@@ -41,6 +43,7 @@ export const labs: LabSession[] = [
   {
     name: "Cardboard Design Challenge: Build a 2D Snow Globe",
     slug: "cardboard-snow-globe",
+    shortName: "2D Snow Globe",
     registerUrl: "https://givebutter.com/cardboard-ornaments",
     date: "2026-12-06",
     time: "1:00–4:00 pm",
@@ -53,6 +56,7 @@ export const labs: LabSession[] = [
   {
     name: "Intro to Physical Computing: Holiday Edition",
     slug: "physical-computing-holiday",
+    shortName: "Physical Computing",
     registerUrl: "https://givebutter.com/holiday-physical-computing",
     date: "2026-12-13",
     time: "1:00–4:00 pm",
