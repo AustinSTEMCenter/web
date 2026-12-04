@@ -14,6 +14,7 @@ const pages = [
   "/programs/field-trips",
   "/programs/summer-camps",
   "/programs/howdy-bots",
+  "/calendar",
   "/machines",
   "/facility-rentals",
   "/tours",

@@ -76,6 +76,7 @@ export const programLinks = [
 export const navLinks: NavLink[] = [
   { label: "about", href: "/about" },
   { label: "programs", href: "/programs", children: programLinks },
+  { label: "calendar", href: "/calendar" },
   { label: "facility rentals", href: "/facility-rentals" },
   // { label: "volunteer", href: "/volunteer" }, // hidden until roles are confirmed (app/_volunteer)
   { label: "tours", href: "/tours" },

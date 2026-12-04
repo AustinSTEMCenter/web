@@ -32,9 +32,15 @@ const CLOSED_DATES = new Set([
   "2026-11-17", // field trip already booked (see the clubs schedule)
   "2026-11-26", // Thanksgiving
   "2026-11-27",
-  "2026-12-24", // Christmas
+  "2026-12-21", // winter break (last two weeks of December, see /calendar)
+  "2026-12-22",
+  "2026-12-23",
+  "2026-12-24",
   "2026-12-25",
-  "2026-12-31", // New Year
+  "2026-12-28",
+  "2026-12-29",
+  "2026-12-30",
+  "2026-12-31",
   "2027-01-01",
   "2027-01-18", // MLK Day
   "2027-02-15", // Presidents' Day
