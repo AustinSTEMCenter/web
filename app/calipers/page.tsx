@@ -12,13 +12,6 @@ export const metadata: Metadata = {
     "Our calipers are made in house — a laser-cut wood ruler on a milled aluminum base — and handed to every student to use on an Austin STEM Center field trip.",
 };
 
-/**
- * The project video. Set `src` to an embed URL (e.g.
- * https://www.youtube-nocookie.com/embed/<id>) once it's published; while
- * null, the frame shows a "coming soon" placeholder.
- */
-const video: { src: string; title: string } | null = null;
-
 // the programs promoted under the video
 const promos = ["labs", "after-school-clubs"]
   .map((slug) => getProgram(slug))
@@ -46,40 +39,18 @@ export default function CalipersPage() {
         </p>
       </PageIntro>
 
-      {/* the project video, taped in like a photo */}
+      {/* the project video (vertical 9:16), taped in like a photo. Not
+          rotated: a rotated video renders soft. */}
       <section className="mt-10">
-        {/* tilt only the placeholder; a rotated iframe renders the player soft */}
-        <figure
-          className={`photo mx-auto max-w-[860px] ${video ? "" : "rotate-[0.4deg]"}`}
-        >
-          {video ? (
-            <iframe
-              src={video.src}
-              title={video.title}
-              className="aspect-video w-full"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-              referrerPolicy="strict-origin-when-cross-origin"
-              allowFullScreen
-            />
-          ) : (
-            <div className="flex aspect-video w-full flex-col items-center justify-center gap-3 border border-dashed border-ink/25 bg-ink/[0.03]">
-              <svg
-                aria-hidden
-                viewBox="0 0 48 48"
-                className="h-14 text-brand-blue/60"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth={2}
-                strokeLinejoin="round"
-              >
-                <circle cx="24" cy="24" r="20" />
-                <path d="M19 15v18l14-9Z" />
-              </svg>
-              <p className="font-hand text-[24px] text-brand-blue">
-                video coming soon
-              </p>
-            </div>
-          )}
+        <figure className="photo mx-auto max-w-[380px]">
+          <video
+            src="/videos/calipers.mp4"
+            poster="/videos/calipers-poster.jpg"
+            className="aspect-[9/16] w-full bg-ink/[0.03]"
+            controls
+            playsInline
+            preload="metadata"
+          />
           <figcaption className="pt-2 text-center font-hand text-[19px] text-brand-blue">
             from raw stock to calipers in a student&rsquo;s hand
           </figcaption>
