@@ -12,6 +12,8 @@ export type LabSession = {
   description: string;
   /** Givebutter event page; until set, the card shows "registration opens soon" */
   registerUrl?: string;
+  /** photo for the homepage hero the week of the lab; defaults to the Labs program photo */
+  image?: { src: string; alt: string; width: number; height: number };
 };
 
 // Sunday labs from the Fall 2026 programming calendar (October – December).
@@ -45,6 +47,12 @@ export const labs: LabSession[] = [
     slug: "physical-computing-holiday",
     shortName: "Physical Computing",
     registerUrl: "https://givebutter.com/holiday-physical-computing",
+    image: {
+      src: "/images/camps/build-a-synth-2.jpg",
+      alt: "A student wires up a circuit on a breadboard at a table in the electronics lab",
+      width: 1699,
+      height: 960,
+    },
     date: "2026-12-13",
     time: "1:00–4:00 pm",
     ages: "Ages 10–12",
