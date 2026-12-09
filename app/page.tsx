@@ -40,18 +40,18 @@ export const revalidate = 3600;
 
 export default function Home() {
   const fieldTrips = getProgram("field-trips");
-  // the soonest lab within the next six days (so it really is "this" Sunday);
-  // it drops off once its day has passed
+  // the soonest lab in the six days before it (Monday through Saturday for a
+  // Sunday lab, so it really is "this" Sunday); it comes down after Saturday
   const today = todayInAustin();
   const nextLab = labs
-    .filter((lab) => lab.date >= today && lab.date <= addDays(today, 6))
+    .filter((lab) => lab.date > today && lab.date <= addDays(today, 6))
     .sort((a, b) => a.date.localeCompare(b.date))[0];
 
   return (
     <>
-      {/* the week of a Sunday lab, the lab takes over the hero to fill seats;
-          the usual hero comes back on its own once the lab has passed */}
-      {nextLab ? <LabHero lab={nextLab} today={today} /> : <DefaultHero />}
+      {/* the week before a Sunday lab, the lab takes over the hero to fill
+          seats; the usual hero comes back on its own the day of the lab */}
+      {nextLab ? <LabHero lab={nextLab} /> : <DefaultHero />}
 
       {/* newsletter — a slim taped note; the form itself opens in a popup */}
       <section id="newsletter" className="pt-9">
@@ -386,7 +386,7 @@ function DefaultHero() {
 }
 
 /** this week's Sunday lab, in the hero slot */
-function LabHero({ lab, today }: { lab: LabSession; today: string }) {
+function LabHero({ lab }: { lab: LabSession }) {
   const labsProgram = getProgram("labs");
   const image = lab.image ?? {
     src: labsProgram?.image ?? "/images/facilities/electronics-lab.jpg",
@@ -405,7 +405,7 @@ function LabHero({ lab, today }: { lab: LabSession; today: string }) {
         <div className="md:grid md:grid-cols-2 md:items-center md:gap-9">
           <div className="max-md:text-center">
             <p className="font-hand text-[22px] text-brand-blue">
-              {lab.date === today ? "today's lab" : "this sunday's lab"} —{" "}
+              this sunday&rsquo;s lab —{" "}
               {/* "Sunday, December 13" → "december 13" */}
               {longDate(lab.date).split(", ")[1].toLowerCase()}
             </p>
