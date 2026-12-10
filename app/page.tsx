@@ -394,7 +394,7 @@ function LabHero({ lab }: { lab: LabSession }) {
     width: 1600,
     height: 1194,
   };
-  // "Intro to Physical Computing: Holiday Edition" highlights the subtitle
+  // a "Title: Subtitle" name highlights the subtitle
   const colon = lab.name.indexOf(": ");
   const title = colon === -1 ? lab.name : lab.name.slice(0, colon);
   const subtitle = colon === -1 ? "" : lab.name.slice(colon + 2);
