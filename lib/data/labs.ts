@@ -43,8 +43,8 @@ export const labs: LabSession[] = [
       "What can sound show us? Students explore how vibrations create sound and how sound can be represented visually, building skills in scientific observation, pattern recognition, and creative problem-solving.",
   },
   {
-    name: "Intro to Physical Computing: Holiday Edition",
-    slug: "physical-computing-holiday",
+    name: "Intro to Physical Computing",
+    slug: "physical-computing",
     shortName: "Physical Computing",
     registerUrl: "https://givebutter.com/holiday-physical-computing",
     image: {
@@ -59,6 +59,6 @@ export const labs: LabSession[] = [
     price: "$75",
     capacity: 10,
     description:
-      "Make the holidays interactive! Students explore how code and electronics work together through a holiday-themed physical computing project, practicing programming logic, circuits, and troubleshooting.",
+      "Bring your ideas to life! Students explore how sensors and microcontrollers work together through a hands-on physical computing project, practicing programming logic, circuits, and troubleshooting.",
   },
 ];
