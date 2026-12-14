@@ -10,9 +10,7 @@ import {
 } from "@/components/notebook";
 import { NewsletterSignup } from "@/components/newsletter-signup";
 import { facilities } from "@/lib/data/facilities";
-import { labs, type LabSession } from "@/lib/data/labs";
 import { getProgram, programs } from "@/lib/data/programs";
-import { addDays, longDate, todayInAustin } from "@/lib/dates";
 
 export const metadata: Metadata = {
   title: {
@@ -34,24 +32,12 @@ const chipAccents = [
 const albumUrl =
   "https://juliannajphotography.pic-time.com/client/asc-grand-opening/gallery";
 
-// the lab hero comes and goes with the date, so re-render hourly like the
-// labs page
-export const revalidate = 3600;
-
 export default function Home() {
   const fieldTrips = getProgram("field-trips");
-  // the soonest lab in the six days before it (Monday through Saturday for a
-  // Sunday lab, so it really is "this" Sunday); it comes down after Saturday
-  const today = todayInAustin();
-  const nextLab = labs
-    .filter((lab) => lab.date > today && lab.date <= addDays(today, 6))
-    .sort((a, b) => a.date.localeCompare(b.date))[0];
 
   return (
     <>
-      {/* the week before a Sunday lab, the lab takes over the hero to fill
-          seats; the usual hero comes back on its own the day of the lab */}
-      {nextLab ? <LabHero lab={nextLab} /> : <DefaultHero />}
+      <Hero />
 
       {/* newsletter — a slim taped note; the form itself opens in a popup */}
       <section id="newsletter" className="pt-9">
@@ -330,7 +316,7 @@ export default function Home() {
 }
 
 /* hero — programs and field trips lead */
-function DefaultHero() {
+function Hero() {
   return (
     <section className="pt-5">
       <div className="tape-corners relative rotate-[0.3deg] border border-ink/18 bg-card px-8 py-7 shadow-[4px_5px_0_rgba(56,52,42,0.12)] max-md:px-4">
@@ -376,96 +362,6 @@ function DefaultHero() {
               </div>
               <p className="mt-2 text-center font-hand text-[19px] text-ink-soft">
                 real tools, real projects — every program, every age
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/** this week's Sunday lab, in the hero slot */
-function LabHero({ lab }: { lab: LabSession }) {
-  const labsProgram = getProgram("labs");
-  const image = lab.image ?? {
-    src: labsProgram?.image ?? "/images/facilities/electronics-lab.jpg",
-    alt: labsProgram?.imageAlt ?? "",
-    width: 1600,
-    height: 1194,
-  };
-  // a "Title: Subtitle" name highlights the subtitle
-  const colon = lab.name.indexOf(": ");
-  const title = colon === -1 ? lab.name : lab.name.slice(0, colon);
-  const subtitle = colon === -1 ? "" : lab.name.slice(colon + 2);
-
-  return (
-    <section className="pt-5">
-      <div className="tape-corners relative rotate-[0.3deg] border border-ink/18 bg-card px-8 py-7 shadow-[4px_5px_0_rgba(56,52,42,0.12)] max-md:px-4">
-        <div className="md:grid md:grid-cols-2 md:items-center md:gap-9">
-          <div className="max-md:text-center">
-            <p className="font-hand text-[22px] text-brand-blue">
-              this sunday&rsquo;s lab —{" "}
-              {/* "Sunday, December 13" → "december 13" */}
-              {longDate(lab.date).split(", ")[1].toLowerCase()}
-            </p>
-            <h1 className="mt-2 text-[clamp(27px,2.9vw,38px)] leading-[1.1] font-bold tracking-[-0.01em] text-balance">
-              {subtitle ? (
-                <>
-                  {title}: <span className="hl">{subtitle}</span>
-                </>
-              ) : (
-                <span className="hl">{title}</span>
-              )}
-            </h1>
-            <div className="mt-4 flex flex-wrap gap-3 max-md:justify-center">
-              <Stamp className="-rotate-2">{lab.ages}</Stamp>
-              <Stamp className="rotate-[1.5deg]">
-                {lab.capacity} students max
-              </Stamp>
-            </div>
-            <p className="mt-4 max-w-[52ch] text-[15px] leading-relaxed text-ink-soft max-md:mx-auto">
-              {lab.description}
-            </p>
-            <p className="mt-3 text-[15px] font-semibold">
-              {lab.time} · {lab.price}
-            </p>
-            <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3 max-md:justify-center">
-              {lab.registerUrl ? (
-                <a
-                  href={lab.registerUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn btn-rust btn-lg"
-                >
-                  Register now →
-                </a>
-              ) : (
-                <span className="font-hand text-[22px] text-ink-soft">
-                  registration opens soon
-                </span>
-              )}
-              <Link href="/programs" className="text-link">
-                or explore all programs →
-              </Link>
-            </div>
-          </div>
-
-          <div className="group mx-auto mt-7 max-w-[520px] md:mt-0">
-            <div className="origin-top rotate-[1.6deg] transition-transform duration-200 group-hover:rotate-0">
-              <div className="tape relative border border-ink/15 bg-paper p-2 shadow-[3px_4px_0_rgba(56,52,42,0.14)]">
-                <Image
-                  src={image.src}
-                  alt={image.alt}
-                  width={image.width}
-                  height={image.height}
-                  priority
-                  sizes="(min-width: 768px) 520px, 92vw"
-                  className="aspect-[3/2] h-auto w-full border border-ink/10 object-cover"
-                />
-              </div>
-              <p className="mt-2 text-center font-hand text-[19px] text-ink-soft">
-                small group, real tools, three hands-on hours
               </p>
             </div>
           </div>
