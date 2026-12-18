@@ -3,6 +3,8 @@ export type PricingRow = {
   duration?: string;
   price: string;
   description: string;
+  /** most students in one group, where the option has a limit */
+  capacity?: number;
 };
 
 export type Program = {
@@ -18,37 +20,39 @@ export type Program = {
   why?: string;
   inquiry?: string;
   pricing?: { heading: string; rows: PricingRow[] };
+  /** the price on program cards, when "from" the first pricing row reads wrong */
+  cardPrice?: string;
 };
 
 // same order as the programs nav tabs
 export const programs: Program[] = [
   {
-    title: "Labs",
-    slug: "labs",
-    href: "/programs/labs",
-    image: "/images/facilities/electronics-lab.jpg",
-    imageAlt: "Students working at round tables in the Austin STEM Center electronics lab",
+    title: "Classes",
+    slug: "classes",
+    href: "/programs/classes",
+    image: "/images/facilities/machine-shop.jpg",
+    imageAlt: "Students and a mentor at the CNC mill in the machine shop",
     teaser:
-      "Focused, three-hour Sunday labs in our shops and makerspaces, from 3D design to physical computing.",
+      "Hands-on beginner classes in welding, 3D printing, wood fabrication, laser cutting, and tool use.",
     about: [
-      "Labs at the Austin STEM Center are hands-on, skill-focused sessions that dig into one tool, technique, or topic at a time. Learners work with real equipment in our shops and makerspaces and leave with new skills and the know-how to keep building.",
-      "Labs meet on Sunday afternoons and are kept small, with up to 10 students in each, so everyone gets plenty of hands-on time.",
+      "Classes at the Austin STEM Center are hands-on introductions to one tool or technique at a time. Students work with real equipment in our shops and makerspace, build a project from start to finish, and leave with skills they can keep building on. No experience is needed.",
+      "Most classes come in two versions: two hours for ages 8–12 and three hours for ages 13–18. Classes meet on weekday evenings and Sunday afternoons, with daytime classes for homeschool students on Wednesdays, and they're kept small so everyone gets hands-on time.",
     ],
-    experienceHeading: "What learners experience",
+    experienceHeading: "What students experience",
     experience: [
       "Small-group instruction from ASC staff",
-      "Hands-on time with real tools in our shops, labs, and makerspace",
-      "A focused introduction to one tool, technique, or topic",
+      "Hands-on time with real tools in our shops and makerspace",
+      "A project of their own, built from start to finish",
       "Skills that carry into clubs, camps, and projects of their own",
     ],
     pricing: {
       heading: "Pricing",
       rows: [
         {
-          option: "Sunday lab",
-          duration: "3 hours",
-          price: "$75 / lab",
-          description: "A single hands-on lab for up to 10 students.",
+          option: "Ages 8–12",
+          duration: "2 hours",
+          price: "$45 / class",
+          description: "A beginner class for younger students.",
         },
       ],
     },
@@ -60,32 +64,32 @@ export const programs: Program[] = [
     image: "/images/camps/build-a-synth-3.jpg",
     imageAlt: "An instructor helping students assemble synthesizer kits",
     teaser:
-      "Hands-on STEM clubs, meeting after school and during the day for homeschoolers.",
+      "Semester-long STEM clubs that design and build a shared project for the community, after school or during the day for homeschoolers.",
     about: [
-      "Our STEM clubs give students a regular place to build, tinker, and explore. On scheduled club days, students take on hands-on projects across robotics, engineering, and making, guided by ASC staff in our real shops, labs, and maker spaces.",
-      "Each club runs twice a week with the same projects: once after school, and once during the day for homeschool students. Come session by session, or save with a 4-session pack.",
+      "Our STEM clubs give students a regular place to build, tinker, and explore. Students start at their own skill level and bring their own interests, from art and design to coding and figuring out how things move, with guidance from ASC staff in our makerspace and electronics lab.",
+      "Clubs run for the whole semester and meet once a week, after school or during the day for homeschool students. Over the semester, each group identifies a real need in the community and designs a shared project that addresses it.",
     ],
     experienceHeading: "What club members experience",
     experience: [
-      "Hands-on STEM projects in ASC's maker spaces and labs",
-      "Flexible enrichment that fits after-school or homeschool schedules",
-      "Consistent mentorship and a community of fellow makers",
-      "New challenges across robotics, engineering, and design",
+      "Building circuits, programming sensors and motors, and digital fabrication",
+      "Starting at their own skill level and building on their own interests",
+      "Prototyping, testing, improving, and troubleshooting what they make",
+      "A shared project designed to benefit the community",
     ],
     inquiry: "Interested in joining a STEM club?",
+    cardPrice: "$400 / semester",
     pricing: {
       heading: "Pricing",
       rows: [
         {
-          option: "Single session",
-          price: "$50 / session",
-          description: "Drop in for any scheduled club session.",
+          option: "Spring semester",
+          price: "$400",
+          description: "Every meeting of one club group, January through May.",
         },
         {
-          option: "4-session pack",
-          price: "$150",
-          description:
-            "Four club sessions for the price of three, so one session is free.",
+          option: "Payment plan",
+          price: "5 × $80",
+          description: "The same semester, split into five payments.",
         },
       ],
     },
@@ -95,16 +99,19 @@ export const programs: Program[] = [
     slug: "field-trips",
     href: "/programs/field-trips",
     image: "/images/camps/race-lab-1.jpg",
-    imageAlt: "Students working on laptops around a table during a Race Lab session",
+    imageAlt:
+      "Students working on laptops around a table during a Race Lab session",
     teaser:
       "Hands-on STEM experiences that connect classroom learning to real-world tools, careers, and problem-solving.",
     about: [
-      "Field trips at the Austin STEM Center (ASC) are immersive, hands-on learning experiences designed to help students see how what they learn in the classroom shows up in the real world. Students explore modern tools, materials, and technologies while engaging with real processes used in manufacturing, engineering, and design.",
-      "Field trips are ideal for elementary, middle, and high school groups and are designed to complement classroom learning while sparking curiosity and confidence.",
+      "Go behind the scenes at Austin STEM Center on a hands-on tour of the makerspace, electronics lab, shop, and robotics field. Along the way, students are introduced to calipers, a tool with sliding jaws that engineers use to measure things like the thickness of a sheet or the diameter of a wheel. Students get an up-close, interactive look at the machines used to make the parts, then assemble a set of calipers themselves.",
+      "The build shows why precise measurements matter when parts need to fit together and gives students a firsthand look at what they can design, build, and test at the center. The two-hour Standard Field Trip includes the caliper activity. Groups can extend their visit to four hours by adding a two-hour class, Laser Harp or Mechatronic Whale, for more hands-on time in the electronics lab and makerspace.",
+      "Field trips run Tuesdays and Thursdays for students ages 8–18, in a morning slot starting at 9:00 or an afternoon slot ending at 3:00. Larger groups can split across both slots on the same day.",
     ],
     experienceHeading: "What students experience",
     experience: [
-      "Guided exploration of ASC's machine shop, wood shop, makerspaces, and labs",
+      "A guided tour of the makerspace, electronics lab, shop, and robotics field",
+      "A set of calipers to assemble, and a first lesson in precise measurement",
       "Safe interaction with industry tools and machines",
       "Exposure to careers in STEM, skilled trades, and technical fields",
       "Learning that emphasizes curiosity, problem-solving, and how things are made",
@@ -115,25 +122,28 @@ export const programs: Program[] = [
       heading: "Experiences & pricing",
       rows: [
         {
-          option: "Field Trip",
+          option: "Standard Field Trip",
           duration: "2 hours",
-          price: "$15 / student",
+          price: "$10 / student",
           description:
-            "A hands-on STEM experience designed for school groups and organizations.",
+            "A hands-on tour of the shops and labs, with the caliper-building activity. Up to 60 students per slot.",
+          capacity: 60,
         },
         {
-          option: "Field Trip + Mini Lab",
+          option: "Field Trip + Laser Harp",
           duration: "4 hours",
-          price: "$40 / student",
+          price: "$35 / student",
           description:
-            "An extended, immersive STEM experience with deeper project work and exploration.",
+            "The Standard Field Trip plus a two-hour class in the electronics lab, exploring how light and electronics can make music. Up to 12 students.",
+          capacity: 12,
         },
         {
-          option: "Full-Day Lab Experience",
-          duration: "6 hours",
-          price: "$75 / student",
+          option: "Field Trip + Mechatronic Whale",
+          duration: "4 hours",
+          price: "$35 / student",
           description:
-            "A full-day engineering and innovation experience featuring STEM activities and a level-appropriate project. Includes the field trip (optional).",
+            "The Standard Field Trip plus a two-hour class exploring how electronics and mechanical parts work together to create motion. Up to 24 students.",
+          capacity: 24,
         },
       ],
     },
@@ -163,7 +173,8 @@ export const programs: Program[] = [
     slug: "howdy-bots",
     href: "/programs/howdy-bots",
     image: "/images/facilities/first-arena.jpg",
-    imageAlt: "Howdy Bots team members driving their competition robot in the FIRST arena",
+    imageAlt:
+      "Howdy Bots team members driving their competition robot in the FIRST arena",
     teaser:
       "Our FIRST Robotics Competition team, providing students ages 13–18 with hands-on engineering and business experience.",
     about: [
@@ -179,6 +190,10 @@ export const programs: Program[] = [
     ],
   },
 ];
+
+/** the price a program card shows: its own, or "from" its first pricing row */
+export const cardPrice = (p: Program) =>
+  p.cardPrice ?? (p.pricing && `from ${p.pricing.rows[0].price}`);
 
 export const getProgram = (slug: string) =>
   programs.find((p) => p.slug === slug);

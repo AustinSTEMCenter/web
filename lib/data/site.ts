@@ -18,7 +18,7 @@ export const site = {
   scholarshipFormUrl:
     "https://docs.google.com/forms/d/e/1FAIpQLScxH5eiP_jgKMv51MsGVG7Oz_f-mNBaxzIr7iaBlu6Hkjo_hQ/viewform",
   footerBlurb:
-    "Austin STEM Center is a nonprofit in North Austin where kids and teens learn STEM by building real projects in labs, clubs, camps, and school field trips.",
+    "Austin STEM Center is a nonprofit in North Austin where kids and teens learn STEM by building real projects in classes, clubs, camps, and school field trips.",
 };
 
 export type GovernanceDocument = {
@@ -66,7 +66,7 @@ export type NavLink = {
 
 // One list feeds both the header dropdown and the tab row on /programs.
 export const programLinks = [
-  { label: "Labs", href: "/programs/labs" },
+  { label: "Classes", href: "/programs/classes" },
   { label: "STEM Clubs", href: "/programs/after-school-clubs" },
   { label: "Field Trips", href: "/programs/field-trips" },
   { label: "Summer Camps", href: "/programs/summer-camps" },

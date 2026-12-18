@@ -3,13 +3,13 @@ import Image from "next/image";
 import Link from "next/link";
 import { Rocket } from "@/components/doodles";
 import { NoteCard, PageIntro, SectionHeading } from "@/components/notebook";
-import { programs } from "@/lib/data/programs";
+import { cardPrice, programs } from "@/lib/data/programs";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/programs" },
   title: "STEM Programs for Kids in Austin",
   description:
-    "Labs, summer camps, STEM clubs, field trips, and the Howdy Bots robotics team at the Austin STEM Center.",
+    "Classes, STEM clubs, field trips, summer camps, and the Howdy Bots robotics team at the Austin STEM Center.",
 };
 
 const cardClass =
@@ -63,9 +63,9 @@ export default function ProgramsPage() {
               <span className="text-[14px] italic text-brand-blue">
                 read more →
               </span>
-              {p.pricing && (
+              {cardPrice(p) && (
                 <span className="font-hand text-[20px] text-rust">
-                  from {p.pricing.rows[0].price}
+                  {cardPrice(p)}
                 </span>
               )}
             </div>

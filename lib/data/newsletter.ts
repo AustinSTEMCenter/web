@@ -17,7 +17,8 @@ export const newsletterRoles: NewsletterOption[] = [
 ];
 
 export const newsletterInterests: NewsletterOption[] = [
-  { value: "labs", label: "Sunday labs", tag: "Interest: Labs" },
+  // the tag keeps its old name so existing Givebutter contacts stay grouped
+  { value: "labs", label: "Classes", tag: "Interest: Labs" },
   { value: "camps", label: "Summer camps", tag: "Interest: Camps" },
   { value: "clubs", label: "STEM clubs", tag: "Interest: Clubs" },
   { value: "field-trips", label: "Field trips", tag: "Interest: Field Trips" },

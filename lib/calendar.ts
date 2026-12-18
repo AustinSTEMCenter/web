@@ -1,27 +1,27 @@
 /*
- * Everything on the /calendar page, flattened to one dated item per meeting,
- * lab, or event. Built on the server from the program data files and handed
+ * Everything on the /calendar page, flattened to one dated item per class,
+ * club meeting, or event. Built on the server from the program data files and handed
  * to the client calendar as plain data.
  */
 
-import { clubs, CLUB_CAPACITY, type ClubAudience } from "@/lib/data/clubs";
+import { classAnchor, classes, splitDescription } from "@/lib/data/classes";
+import { clubs, type ClubAudience } from "@/lib/data/clubs";
 import { calendarNotes, events } from "@/lib/data/events";
-import { labs } from "@/lib/data/labs";
-import { getProgram } from "@/lib/data/programs";
 import {
   addDays,
   daysInMonth,
   shiftMonth,
   weekday,
+  todayInAustin,
   weekdayName,
 } from "@/lib/dates";
 
-export type CalendarKind = "lab" | "club" | "event";
+export type CalendarKind = "class" | "club" | "event";
 
 export type CalendarItem = {
   id: string;
   kind: CalendarKind;
-  /** clubs only */
+  /** clubs, and classes set aside for homeschool students */
   audience?: ClubAudience;
   /** "YYYY-MM-DD", Austin local time */
   date: string;
@@ -69,33 +69,49 @@ function startMinutes(time?: string): number {
   return (hour + (pm ? 12 : 0)) * 60 + Number(match[2]);
 }
 
-const priceOf = (rows: { price: string }[] | undefined, index: number) =>
-  rows?.[index]?.price;
-
 export function getCalendarItems(): CalendarItem[] {
   const items: CalendarItem[] = [];
 
-  for (const lab of labs) {
-    items.push({
-      id: `lab-${lab.slug}`,
-      kind: "lab",
-      date: lab.date,
-      name: lab.name,
-      shortName: lab.shortName ?? lab.name,
-      time: lab.time,
-      ages: lab.ages,
-      price: lab.price,
-      group: `up to ${lab.capacity} students`,
-      description: lab.description,
-      registerUrl: lab.registerUrl,
-      more: { label: "about Sunday labs →", href: "/programs/labs" },
-    });
+  const today = todayInAustin();
+  for (const offering of classes) {
+    // a short summary, unless the first sentence is only a hook ("Bring your
+    // ideas to life!")
+    const { summary } = splitDescription(offering.description);
+    const description = summary.length >= 60 ? summary : offering.description;
+    // the class's card leaves /programs/classes once its last date passes
+    const listed = offering.sessions.some((s) => s.date >= today);
+    for (const session of offering.sessions) {
+      items.push({
+        id: `class-${offering.slug}-${session.date}`,
+        kind: "class",
+        audience: session.homeschool ? "homeschool" : undefined,
+        date: session.date,
+        name: offering.name,
+        // keep an age range like "8–12" on one line in the narrow chip
+        shortName: (offering.shortName ?? offering.name).replace(
+          /(\d)–(\d)/g,
+          "$1\u2060–\u2060$2",
+        ),
+        time: session.time,
+        room: offering.room,
+        ages: offering.ages,
+        price: offering.price,
+        group: `up to ${offering.capacity} students`,
+        description,
+        note: session.homeschool
+          ? "a daytime class for homeschool students"
+          : undefined,
+        chipNote: session.homeschool ? "homeschool" : undefined,
+        registerUrl: session.registerUrl,
+        more: listed
+          ? {
+              label: "about this class →",
+              href: `/programs/classes#${classAnchor(offering.name)}`,
+            }
+          : { label: "upcoming classes →", href: "/programs/classes" },
+      });
+    }
   }
-
-  // "$50 / session" and "$150" from the STEM Clubs pricing table
-  const clubPricing = getProgram("after-school-clubs")?.pricing?.rows;
-  const sessionPrice = priceOf(clubPricing, 0)?.replace(/\s*\/.*$/, "");
-  const packPrice = priceOf(clubPricing, 1);
 
   for (const club of clubs) {
     for (const meeting of club.meetings) {
@@ -112,17 +128,15 @@ export function getCalendarItems(): CalendarItem[] {
           time: meeting.time,
           room: meeting.room,
           ages: meeting.ages,
-          price: sessionPrice,
-          priceNote: packPrice
-            ? `per session, or 4 for ${packPrice}`
-            : undefined,
-          group: `up to ${CLUB_CAPACITY} students`,
+          price: meeting.price,
+          priceNote: meeting.priceNote,
+          group: `up to ${meeting.capacity} students`,
           description: club.description,
           note: moved
             ? `meets ${weekdayName(date)} this week, not ${usualDay}`
             : undefined,
           chipNote: moved ? `moved from ${usualDay.slice(0, 3)}.` : undefined,
-          registerUrl: club.registerUrl,
+          registerUrl: meeting.registerUrl,
           more: {
             label: "about STEM clubs →",
             href: "/programs/after-school-clubs",

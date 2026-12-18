@@ -3,9 +3,11 @@
  * Austin local time, so nothing here depends on the server's or visitor's
  * time zone.
  *
- * Today the open windows come from a placeholder weekly schedule. To connect
- * the company calendar, fill in `getBusyIntervals` (e.g. Google Calendar's
- * freebusy API) — everything downstream already subtracts busy time.
+ * Open days follow the Spring 2027 programming calendar: Tuesdays and
+ * Thursdays, 9:00–3:00, in a morning slot (starting at 9:00) or an afternoon
+ * slot (ending at 3:00). To connect the company calendar, fill in
+ * `getBusyIntervals` (e.g. Google Calendar's freebusy API) — everything
+ * downstream already subtracts busy time.
  */
 
 import { getProgram } from "@/lib/data/programs";
@@ -15,16 +17,16 @@ export type Window = { start: string; end: string };
 export type DayAvailability = { date: string; windows: Window[] };
 export type BusyInterval = { date: string; start: string; end: string };
 
-// TODO(content): placeholder schedule — confirm real field-trip hours,
-// booking lead time, and how far ahead schools can book.
+const DAY: Window = { start: "09:00", end: "15:00" };
 const OPEN_HOURS: Record<number, Window[]> = {
-  1: [{ start: "09:00", end: "15:00" }], // Mon
-  2: [{ start: "09:00", end: "15:00" }], // Tue
-  3: [{ start: "09:00", end: "15:00" }], // Wed
-  4: [{ start: "09:00", end: "15:00" }], // Thu
-  5: [{ start: "09:00", end: "15:00" }], // Fri
+  2: [DAY], // Tue
+  4: [DAY], // Thu
 };
+// TODO(content): confirm booking lead time.
 const LEAD_DAYS = 14;
+// the field-trip days on the spring calendar; summer isn't scheduled yet
+const FIRST_DATE = "2027-01-12";
+const LAST_DATE = "2027-05-20";
 
 // Whole days that can't be requested: holidays and days already booked.
 // Add to this until the company calendar is connected below.
@@ -44,8 +46,9 @@ const CLOSED_DATES = new Set([
   "2027-01-01",
   "2027-01-18", // MLK Day
   "2027-02-15", // Presidents' Day
+  "2027-03-16", // spring break (March 15–21)
+  "2027-03-18",
 ]);
-const HORIZON_DAYS = 120;
 
 // TODO(calendar): take (from, to) and return the company calendar's booked
 // time in that range. Nothing is blocked off until then.
@@ -55,8 +58,9 @@ async function getBusyIntervals(): Promise<BusyInterval[]> {
 
 export async function getFieldTripAvailability(): Promise<DayAvailability[]> {
   const today = todayInAustin();
-  const from = addDays(today, LEAD_DAYS);
-  const to = addDays(today, HORIZON_DAYS);
+  const lead = addDays(today, LEAD_DAYS);
+  const from = lead > FIRST_DATE ? lead : FIRST_DATE;
+  const to = LAST_DATE;
   const busy = await getBusyIntervals();
 
   const days: DayAvailability[] = [];
@@ -70,16 +74,22 @@ export async function getFieldTripAvailability(): Promise<DayAvailability[]> {
   return days;
 }
 
-/** Hourly start times that fit a trip of `hours` inside the open windows. */
+/**
+ * The morning slot (starting when the day opens) and the afternoon slot
+ * (ending when it closes) for a trip of `hours`, where they're still open.
+ */
 export function startTimes(windows: Window[], hours: number): string[] {
   const length = hours * 60;
-  return windows.flatMap((w) => {
-    const starts: string[] = [];
-    for (let t = toMinutes(w.start); t + length <= toMinutes(w.end); t += 60) {
-      starts.push(fromMinutes(t));
-    }
-    return starts;
-  });
+  const slots = [toMinutes(DAY.start), toMinutes(DAY.end) - length].filter(
+    (t, i, all) => all.indexOf(t) === i,
+  );
+  return slots
+    .filter((t) =>
+      windows.some(
+        (w) => toMinutes(w.start) <= t && t + length <= toMinutes(w.end),
+      ),
+    )
+    .map(fromMinutes);
 }
 
 export function addMinutes(time: string, minutes: number): string {
@@ -139,4 +149,5 @@ export const fieldTripExperiences = (
   description: row.description,
   duration: row.duration ?? "",
   hours: parseFloat(row.duration ?? "") || 2,
+  capacity: row.capacity,
 }));

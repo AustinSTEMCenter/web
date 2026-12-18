@@ -54,10 +54,15 @@ export const calendarNotes: CalendarNote[] = [
   },
   // the last two weeks of December, through New Year's Day
   { start: "2026-12-20", end: "2027-01-01", text: "winter break — closed" },
+  // Spring 2027
+  { start: "2027-01-18", end: "2027-01-18", text: "MLK Day — no classes or clubs" },
+  { start: "2027-02-15", end: "2027-02-15", text: "Presidents Day — no classes or clubs" },
+  { start: "2027-03-15", end: "2027-03-21", text: "spring break — no classes or clubs" },
+  { start: "2027-05-21", end: "2027-05-31", text: "getting ready for summer camps — no classes or clubs" },
 ];
 
 /**
  * "We'll be announcing our 2027 programming soon" with a newsletter signup,
  * at the top of /calendar. Set to undefined once the next calendar is up.
  */
-export const nextCalendar: { name: string } | undefined = { name: "2027" };
+export const nextCalendar: { name: string } | undefined = undefined;

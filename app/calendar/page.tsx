@@ -15,7 +15,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/calendar" },
   title: "Calendar",
   description:
-    "Sunday labs, STEM club meetings, and events at the Austin STEM Center, month by month.",
+    "Classes, STEM club meetings, and events at the Austin STEM Center, month by month.",
 };
 
 // keep "today" and the struck-off past days current
@@ -36,7 +36,7 @@ export default function CalendarPage() {
         doodle={<Annotation>pick a day, any day →</Annotation>}
       />
       <p className="mt-3 max-w-[62ch] text-[17px] leading-relaxed text-pretty text-ink-soft">
-        Labs, clubs, and events at the center, month by month. Pick anything on
+        Classes, clubs, and events at the center, month by month. Pick anything on
         the calendar for the details and a link to register.
       </p>
 
@@ -53,7 +53,7 @@ export default function CalendarPage() {
 
       <NoteCard flat className="mt-7 max-w-[760px]">
         <p className="text-[15px]">
-          Registration and payment happen on Givebutter. Questions first?{" "}
+          Registration and payment happen on Sawyer. Questions first?{" "}
           <Link href="/contact" className="text-link">
             Get in touch →
           </Link>

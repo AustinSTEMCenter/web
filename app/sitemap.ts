@@ -9,7 +9,7 @@ const pages = [
   "/about",
   "/about/atx-robotics",
   "/programs",
-  "/programs/labs",
+  "/programs/classes",
   "/programs/after-school-clubs",
   "/programs/field-trips",
   "/programs/summer-camps",

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { Gear, PaperPlane } from "@/components/doodles";
 import {
   Annotation,
@@ -10,11 +11,13 @@ import {
 } from "@/components/notebook";
 import { NewsletterSignup } from "@/components/newsletter-signup";
 import { facilities } from "@/lib/data/facilities";
-import { getProgram, programs } from "@/lib/data/programs";
+import { cardPrice, getProgram, programs } from "@/lib/data/programs";
+import { todayInAustin } from "@/lib/dates";
 
 export const metadata: Metadata = {
   title: {
-    absolute: "Austin STEM Center: Hands-On STEM Programs for Kids in Austin, TX",
+    absolute:
+      "Austin STEM Center: Hands-On STEM Programs for Kids in Austin, TX",
   },
   alternates: { canonical: "/" },
 };
@@ -32,12 +35,43 @@ const chipAccents = [
 const albumUrl =
   "https://juliannajphotography.pic-time.com/client/asc-grand-opening/gallery";
 
+// the spring hero comes down with the date, so re-render hourly like the
+// program pages
+export const revalidate = 3600;
+
+/** last day of the spring 2027 season, Austin time ("YYYY-MM-DD") */
+const SPRING_ENDS = "2027-05-20";
+
+/* the three spring programs, as ruled lines in the spring hero */
+const springLineup = [
+  {
+    name: "Classes",
+    href: "/programs/classes",
+    fact: "Welding, 3D printing, wood, laser cutting, and tools",
+    price: "from $45",
+  },
+  {
+    name: "STEM Clubs",
+    href: "/programs/after-school-clubs",
+    fact: "Weekly, all semester, ages 10–15",
+    price: "$400 / semester",
+  },
+  {
+    name: "Field Trips",
+    href: "/programs/field-trips#book",
+    fact: "Tuesdays and Thursdays, ages 8–18",
+    price: "from $10 / student",
+  },
+];
+
 export default function Home() {
   const fieldTrips = getProgram("field-trips");
 
   return (
     <>
-      <Hero />
+      {/* the spring announcement leads through the end of the season; the
+          usual hero comes back on its own the day after */}
+      {todayInAustin() <= SPRING_ENDS ? <SpringHero /> : <Hero />}
 
       {/* newsletter — a slim taped note; the form itself opens in a popup */}
       <section id="newsletter" className="pt-9">
@@ -65,54 +99,55 @@ export default function Home() {
 
       {/* programs */}
       <section className="relative pt-24">
-        <p className="mb-2 font-hand text-[21px] text-brand-blue">what we run</p>
+        <p className="mb-2 font-hand text-[21px] text-brand-blue">
+          what we run
+        </p>
         <SectionHeading>Pick a program.</SectionHeading>
         {/* the Link stays still as the hover target and only the inner card
             moves, so the card can't slide out from under the cursor and
             flicker; origin-top pivots it around the tape */}
         <div className="mt-10 grid grid-cols-2 gap-7 max-md:grid-cols-1 max-md:gap-y-10">
           {/* Howdy Bots stays on /programs so this grid keeps its even rows */}
-          {programs.filter((p) => p.slug !== "howdy-bots").map((p, i) => (
-            <Link key={p.slug} href={p.href} className="group block">
-              <div
-                className={`tape relative flex h-full origin-top flex-col border border-ink/18 bg-card p-4 pb-3.5 shadow-[3px_4px_0_rgba(56,52,42,0.12)] transition-transform duration-200 ease-out group-hover:-translate-y-1 group-hover:rotate-0 ${
-                  ["-rotate-[0.8deg]", "rotate-[0.7deg]", "-rotate-[0.5deg]"][
-                    i % 3
-                  ]
-                }`}
-              >
-                <Image
-                  src={p.image}
-                  alt={p.imageAlt}
-                  width={640}
-                  height={400}
-                  className="aspect-[8/5] w-full border border-ink/10 object-cover"
-                />
-                <h3 className="mt-3.5 text-[18px] leading-snug font-bold">
-                  {p.title}
-                </h3>
-                <p className="mt-1.5 text-[14.5px] leading-relaxed text-ink-soft">
-                  {p.teaser}
-                </p>
-                <div className="mt-auto flex items-baseline justify-between gap-3 pt-3.5">
-                  <span className="text-[14px] italic text-brand-blue">
-                    read more →
-                  </span>
-                  {p.pricing && (
-                    <span className="font-hand text-[20px] text-rust">
-                      from {p.pricing.rows[0].price}
+          {programs
+            .filter((p) => p.slug !== "howdy-bots")
+            .map((p, i) => (
+              <Link key={p.slug} href={p.href} className="group block">
+                <div
+                  className={`tape relative flex h-full origin-top flex-col border border-ink/18 bg-card p-4 pb-3.5 shadow-[3px_4px_0_rgba(56,52,42,0.12)] transition-transform duration-200 ease-out group-hover:-translate-y-1 group-hover:rotate-0 ${
+                    ["-rotate-[0.8deg]", "rotate-[0.7deg]", "-rotate-[0.5deg]"][
+                      i % 3
+                    ]
+                  }`}
+                >
+                  <Image
+                    src={p.image}
+                    alt={p.imageAlt}
+                    width={640}
+                    height={400}
+                    className="aspect-[8/5] w-full border border-ink/10 object-cover"
+                  />
+                  <h3 className="mt-3.5 text-[18px] leading-snug font-bold">
+                    {p.title}
+                  </h3>
+                  <p className="mt-1.5 text-[14.5px] leading-relaxed text-ink-soft">
+                    {p.teaser}
+                  </p>
+                  <div className="mt-auto flex items-baseline justify-between gap-3 pt-3.5">
+                    <span className="text-[14px] italic text-brand-blue">
+                      read more →
                     </span>
-                  )}
+                    {cardPrice(p) && (
+                      <span className="font-hand text-[20px] text-rust">
+                        {cardPrice(p)}
+                      </span>
+                    )}
+                  </div>
                 </div>
-              </div>
-            </Link>
-          ))}
+              </Link>
+            ))}
         </div>
         <p className="mt-7">
-          <Link
-            href="/programs"
-            className="text-link"
-          >
+          <Link href="/programs" className="text-link">
             all programs, including Howdy Bots →
           </Link>
         </p>
@@ -160,10 +195,7 @@ export default function Home() {
               <Link href="/programs/field-trips#book" className="btn btn-rust">
                 Book a field trip →
               </Link>
-              <Link
-                href="/tours"
-                className="text-link"
-              >
+              <Link href="/tours" className="text-link">
                 or book a tour first →
               </Link>
             </div>
@@ -180,14 +212,16 @@ export default function Home() {
           >
             <Gear className="h-12 rotate-12 text-ink/25" />
           </span>
-          <p className="mb-2 font-hand text-[21px] text-brand-blue">the space</p>
+          <p className="mb-2 font-hand text-[21px] text-brand-blue">
+            the space
+          </p>
           <SectionHeading>Where learning comes to life.</SectionHeading>
           <p className="mt-4 max-w-[56ch] text-[17px] text-ink-soft">
             Austin STEM Center was designed to inspire curiosity through
-            hands-on experiences. Under one roof, learners can explore
-            robotics, engineering, fabrication, design, electronics, and more in
-            purpose-built spaces that encourage them to create, experiment,
-            and learn by doing.
+            hands-on experiences. Under one roof, learners can explore robotics,
+            engineering, fabrication, design, electronics, and more in
+            purpose-built spaces that encourage them to create, experiment, and
+            learn by doing.
           </p>
           <ul className="mt-6 flex flex-wrap gap-x-2.5 gap-y-3">
             {facilities.map(({ name, slug }, i) => (
@@ -202,7 +236,10 @@ export default function Home() {
             ))}
           </ul>
           <Annotation className="mt-6">
-            ↳ not sure where to start? <Link href="/tours" className="underline">book a tour</Link>
+            ↳ not sure where to start?{" "}
+            <Link href="/tours" className="underline">
+              book a tour
+            </Link>
           </Annotation>
         </NoteCard>
       </section>
@@ -236,9 +273,9 @@ export default function Home() {
               <Stamp className="rotate-[1.5deg]">$20K raised</Stamp>
             </div>
             <p className="mt-4 max-w-[48ch] text-[15px] leading-relaxed text-ink-soft">
-              Thank you to every family who came out, tried the activities,
-              and explored the center. Every dollar raised goes straight to
-              our STEM education programs.
+              Thank you to every family who came out, tried the activities, and
+              explored the center. Every dollar raised goes straight to our STEM
+              education programs.
             </p>
             <p className="mt-3">
               <a
@@ -315,35 +352,22 @@ export default function Home() {
   );
 }
 
-/* hero — programs and field trips lead */
-function Hero() {
+/* the hero's taped card: copy on the left, a taped photo with a handwritten
+   caption on the right */
+function HeroFrame({
+  children,
+  image,
+  caption,
+}: {
+  children: ReactNode;
+  image: { src: string; alt: string; width: number; height: number };
+  caption: string;
+}) {
   return (
     <section className="pt-5">
       <div className="tape-corners relative rotate-[0.3deg] border border-ink/18 bg-card px-8 py-7 shadow-[4px_5px_0_rgba(56,52,42,0.12)] max-md:px-4">
         <div className="md:grid md:grid-cols-2 md:items-center md:gap-9">
-          <div className="max-md:text-center">
-            <p className="font-hand text-[22px] text-brand-blue">
-              field notes — Stonehollow Dr., Austin, TX
-            </p>
-            <h1 className="mt-2 text-[clamp(27px,2.9vw,38px)] leading-[1.1] font-bold tracking-[-0.01em] text-balance">
-              Hands-on STEM programs for{" "}
-              <span className="hl">students, schools, and families.</span>
-            </h1>
-            <p className="mt-4 max-w-[52ch] text-[15px] leading-relaxed text-ink-soft max-md:mx-auto">
-              Sunday labs, after-school clubs, summer camps, and school
-              field trips, all in real shops, labs, and a FIRST Robotics
-              arena. A nonprofit where everyone learns by making real
-              things.
-            </p>
-            <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-3 max-md:justify-center">
-              <Link href="/programs" className="btn btn-rust btn-lg">
-                Explore our programs →
-              </Link>
-              <Link href="/programs/field-trips#book" className="btn btn-blue">
-                Book a field trip →
-              </Link>
-            </div>
-          </div>
+          <div className="max-md:text-center">{children}</div>
 
           {/* hover on the still outer div, rotate the inner one — see the
               program cards below */}
@@ -351,22 +375,121 @@ function Hero() {
             <div className="origin-top rotate-[1.6deg] transition-transform duration-200 group-hover:rotate-0">
               <div className="tape relative border border-ink/15 bg-paper p-2 shadow-[3px_4px_0_rgba(56,52,42,0.14)]">
                 <Image
-                  src="/images/camps/build-a-synth-1.jpg"
-                  alt="Two students wearing headphones build and test synthesizer circuits at a bench in the electronics lab"
-                  width={1600}
-                  height={1066}
+                  src={image.src}
+                  alt={image.alt}
+                  width={image.width}
+                  height={image.height}
                   priority
                   sizes="(min-width: 768px) 520px, 92vw"
                   className="h-auto w-full border border-ink/10"
                 />
               </div>
               <p className="mt-2 text-center font-hand text-[19px] text-ink-soft">
-                real tools, real projects — every program, every age
+                {caption}
               </p>
             </div>
           </div>
         </div>
       </div>
     </section>
+  );
+}
+
+/* hero — programs and field trips lead */
+function Hero() {
+  return (
+    <HeroFrame
+      image={{
+        src: "/images/camps/build-a-synth-1.jpg",
+        alt: "Two students wearing headphones build and test synthesizer circuits at a bench in the electronics lab",
+        width: 1600,
+        height: 1066,
+      }}
+      caption="real tools, real projects — every program, every age"
+    >
+      <p className="font-hand text-[22px] text-brand-blue">
+        field notes — Stonehollow Dr., Austin, TX
+      </p>
+      <h1 className="mt-2 text-[clamp(27px,2.9vw,38px)] leading-[1.1] font-bold tracking-[-0.01em] text-balance">
+        Hands-on STEM programs for{" "}
+        <span className="hl">students, schools, and families.</span>
+      </h1>
+      <p className="mt-4 max-w-[52ch] text-[15px] leading-relaxed text-ink-soft max-md:mx-auto">
+        Classes, STEM clubs, summer camps, and school field trips, all in real
+        shops, labs, and a FIRST Robotics arena. A nonprofit where everyone
+        learns by making real things.
+      </p>
+      <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-3 max-md:justify-center">
+        <Link href="/programs" className="btn btn-rust btn-lg">
+          Explore our programs →
+        </Link>
+        <Link href="/programs/field-trips#book" className="btn btn-blue">
+          Book a field trip →
+        </Link>
+      </div>
+    </HeroFrame>
+  );
+}
+
+/* spring 2027 announcement — leads the page through SPRING_ENDS */
+function SpringHero() {
+  return (
+    <HeroFrame
+      image={{
+        src: "/images/facilities/makerspace.jpg",
+        alt: "A student uses a screwdriver to join aluminum rails into a frame at a worktable",
+        width: 1821,
+        height: 1365,
+      }}
+      caption="real tools, small groups, beginners welcome"
+    >
+      <p className="font-hand text-[22px] text-brand-blue">
+        spring 2027 — now registering
+      </p>
+      <h1 className="mt-2 text-[clamp(27px,2.9vw,38px)] leading-[1.1] font-bold tracking-[-0.01em] text-balance">
+        Spring programming <span className="hl-green">is here.</span>
+      </h1>
+      <p className="mt-4 max-w-[52ch] text-[15px] leading-relaxed text-ink-soft max-md:mx-auto">
+        Take a beginner class in our shops, join a STEM club for the semester,
+        or bring your students on a field trip. The spring season runs January
+        through May.
+      </p>
+      <ul className="mt-4 max-w-[52ch] border-t border-ink/20 text-left max-md:mx-auto">
+        {springLineup.map((item) => (
+          <li key={item.name} className="border-b border-ink/20">
+            {/* name and price share a line; the fact gets the full width
+                under them */}
+            <Link
+              href={item.href}
+              className="group/row flex flex-wrap items-baseline justify-between gap-x-4 py-2"
+            >
+              <span>
+                <span className="text-[15px] font-bold underline decoration-transparent underline-offset-3 transition-colors group-hover/row:decoration-rust/70">
+                  {item.name}
+                </span>
+                <span aria-hidden className="text-brand-blue">
+                  {" "}
+                  →
+                </span>
+              </span>
+              <span className="font-hand text-[20px] leading-none text-rust">
+                {item.price}
+              </span>
+              <span className="w-full text-[13.5px] italic text-ink-soft">
+                {item.fact}
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-3 max-md:justify-center">
+        <Link href="/programs/classes" className="btn btn-rust btn-lg">
+          See spring classes →
+        </Link>
+        <Link href="/calendar" className="btn btn-blue">
+          View the calendar →
+        </Link>
+      </div>
+    </HeroFrame>
   );
 }
