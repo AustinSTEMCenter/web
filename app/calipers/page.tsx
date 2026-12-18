@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Gear } from "@/components/doodles";
 import { PageIntro, SectionHeading } from "@/components/notebook";
-import { getProgram } from "@/lib/data/programs";
+import { cardPrice, getProgram } from "@/lib/data/programs";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/calipers" },
@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 };
 
 // the programs promoted under the video
-const promos = ["labs", "after-school-clubs"]
+const promos = ["classes", "after-school-clubs"]
   .map((slug) => getProgram(slug))
   .filter((p) => p !== undefined);
 
@@ -90,9 +90,9 @@ export default function CalipersPage() {
                 <span className="text-[14px] italic text-brand-blue">
                   read more →
                 </span>
-                {p.pricing && (
+                {cardPrice(p) && (
                   <span className="font-hand text-[20px] text-rust">
-                    from {p.pricing.rows[0].price}
+                    {cardPrice(p)}
                   </span>
                 )}
               </div>

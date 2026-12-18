@@ -4,18 +4,23 @@ import Link from "next/link";
 import { NoteCard, PageIntro, SectionHeading } from "@/components/notebook";
 import {
   audiences,
-  CLUB_CAPACITY,
+  CLUB_SEASON,
   type ClubAudience,
   clubs,
 } from "@/lib/data/clubs";
+import { splitDescription } from "@/lib/data/classes";
 import { getProgram } from "@/lib/data/programs";
 import { dateParts, todayInAustin, weekday, weekdayName } from "@/lib/dates";
+
+// after-school groups first, in the order the audiences are listed
+const audienceOrder = (meeting: { audience: ClubAudience }) =>
+  Object.keys(audiences).indexOf(meeting.audience);
 
 export const metadata: Metadata = {
   alternates: { canonical: "/programs/after-school-clubs" },
   title: "After-School & Homeschool STEM Clubs",
   description:
-    "STEM Clubs at Austin STEM Center: Design & Build and Spark & Motion, after school and during the day for homeschoolers. $50 a session or $150 for four.",
+    "STEM Clubs at Austin STEM Center: Design & Build and Spark & Motion, after school and during the day for homeschoolers. $400 a semester, with a payment plan.",
 };
 
 // drop past club dates as the season goes on
@@ -64,8 +69,7 @@ export default function AfterSchoolClubsPage() {
         .flatMap((club) =>
           club.meetings
             .filter(
-              (m) =>
-                m.audience === audience && m.dates.some((d) => d >= today),
+              (m) => m.audience === audience && m.dates.some((d) => d >= today),
             )
             .map((m) => ({ club, meeting: m })),
         )
@@ -92,14 +96,13 @@ export default function AfterSchoolClubsPage() {
       <section className="pt-12">
         <NoteCard className="rotate-[0.2deg]">
           <p className="mb-2 font-hand text-[21px] text-brand-blue">
-            fall 2026 schedule
+            {CLUB_SEASON} schedule
           </p>
           <SectionHeading>Pick your club.</SectionHeading>
           <p className="mt-3 max-w-[68ch] text-[17px] text-ink-soft">
-            Two clubs, each running the same projects on two schedules: after
-            school, and during the day for homeschool students. Groups are capped at{" "}
-            {CLUB_CAPACITY} students, so register at least a week before each
-            session.
+            Each club group meets once a week for the whole semester, after
+            school or during the day for homeschool students. Groups are small,
+            so register early to save a spot.
           </p>
 
           {/* week at a glance */}
@@ -115,7 +118,9 @@ export default function AfterSchoolClubsPage() {
                   </p>
                   <ol className="mt-3 grid grid-cols-2 gap-4 max-sm:grid-cols-1">
                     {meetings.map(({ club, meeting }) => (
-                      <li key={`${club.slug}-${meeting.weekday}`}>
+                      <li
+                        key={`${club.slug}-${meeting.audience}-${meeting.dates[0]}`}
+                      >
                         <Link
                           href={`#${club.slug}`}
                           className={`block h-full border border-ink/18 border-t-[3px] bg-card px-4 pt-3 pb-3.5 shadow-[2px_3px_0_rgba(56,52,42,0.1)] transition-transform duration-150 hover:-translate-y-0.5 ${audienceStyle[audience].top}`}
@@ -139,7 +144,7 @@ export default function AfterSchoolClubsPage() {
           )}
         </NoteCard>
 
-        <div className="mt-14 grid grid-cols-2 gap-x-10 gap-y-14 max-md:grid-cols-1">
+        <div className="mt-14 grid grid-cols-2 items-start gap-x-10 gap-y-14 max-md:grid-cols-1">
           {clubs.map((club) => (
             <article
               key={club.slug}
@@ -179,76 +184,107 @@ export default function AfterSchoolClubsPage() {
                       they&rsquo;re scheduled.
                     </p>
                   )}
-                  {club.meetings.map((meeting) => {
-                    const upcoming = meeting.dates.filter((d) => d >= today);
-                    return (
-                      upcoming.length > 0 && (
-                        <div
-                          key={meeting.audience}
-                          className={`border-l-[3px] pl-4 ${audienceStyle[meeting.audience].side}`}
-                        >
-                          <h4>
-                            <AudienceBadge audience={meeting.audience} />
-                          </h4>
-                          <dl className="mt-3 grid grid-cols-[auto_minmax(0,1fr)] gap-x-5 gap-y-2 text-[15.5px]">
-                            <dt className={`${labelClass} pt-[3px]`}>When</dt>
-                            <dd className="font-bold">
-                              {meeting.day}, {meeting.time}
-                            </dd>
-                            <dt className={`${labelClass} pt-[3px]`}>Ages</dt>
-                            <dd>{meeting.ages.replace(/^Ages /, "")}</dd>
-                            <dt className={`${labelClass} pt-[3px]`}>Room</dt>
-                            <dd>{meeting.room}</dd>
-                            <dt className={`${labelClass} pt-[5px]`}>Dates</dt>
-                            <dd>
-                              <ul className="flex flex-wrap gap-1.5">
-                                {upcoming.map((date) => {
-                                  const { month, day } = dateParts(date);
-                                  return (
-                                    <li
-                                      key={date}
-                                      className="rounded-[3px] border border-ink/20 bg-card px-2 py-0.5 text-[13.5px]"
-                                    >
-                                      {month} {day}
-                                    </li>
-                                  );
-                                })}
-                              </ul>
-                              {/* a date off the usual day would otherwise read
+                  {[...club.meetings]
+                    .sort((a, b) => audienceOrder(a) - audienceOrder(b))
+                    .map((meeting) => {
+                      const upcoming = meeting.dates.filter((d) => d >= today);
+                      // the card already opens with the club's one-line description
+                      const write = meeting.description
+                        ? splitDescription(meeting.description)
+                        : undefined;
+                      const text =
+                        write?.summary === club.description
+                          ? write.rest
+                          : meeting.description;
+                      return (
+                        upcoming.length > 0 && (
+                          <div
+                            key={`${meeting.audience}-${meeting.dates[0]}`}
+                            className={`border-l-[3px] pl-4 ${audienceStyle[meeting.audience].side}`}
+                          >
+                            <h4>
+                              <AudienceBadge audience={meeting.audience} />
+                            </h4>
+                            {text && (
+                              <p className="mt-3 text-[15px] leading-relaxed text-ink-soft">
+                                {text}
+                              </p>
+                            )}
+                            <dl className="mt-3 grid grid-cols-[auto_minmax(0,1fr)] gap-x-5 gap-y-2 text-[15.5px]">
+                              <dt className={`${labelClass} pt-[3px]`}>When</dt>
+                              <dd className="font-bold">
+                                {meeting.day}, {meeting.time}
+                              </dd>
+                              <dt className={`${labelClass} pt-[3px]`}>Ages</dt>
+                              <dd>{meeting.ages.replace(/^Ages /, "")}</dd>
+                              <dt className={`${labelClass} pt-[3px]`}>Room</dt>
+                              <dd>
+                                {meeting.room}, up to {meeting.capacity}{" "}
+                                students
+                              </dd>
+                              <dt className={`${labelClass} pt-[3px]`}>
+                                Price
+                              </dt>
+                              <dd>
+                                <span className="font-bold">
+                                  {meeting.price}
+                                </span>
+                                {meeting.priceNote && ` ${meeting.priceNote}`}
+                              </dd>
+                              <dt className={`${labelClass} pt-[5px]`}>
+                                Dates
+                              </dt>
+                              <dd>
+                                <ul className="flex flex-wrap gap-1.5">
+                                  {upcoming.map((date) => {
+                                    const { month, day } = dateParts(date);
+                                    return (
+                                      <li
+                                        key={date}
+                                        className="rounded-[3px] border border-ink/20 bg-card px-2 py-0.5 text-[13.5px]"
+                                      >
+                                        {month} {day}
+                                      </li>
+                                    );
+                                  })}
+                                </ul>
+                                {/* a date off the usual day would otherwise read
                                   as just another session on that day */}
-                              {upcoming
-                                .filter((d) => weekday(d) !== meeting.weekday)
-                                .map((date) => {
-                                  const { month, day } = dateParts(date);
-                                  return (
-                                    <p
-                                      key={date}
-                                      className="mt-2 text-[14px] italic text-rust"
-                                    >
-                                      {month} {day} is a {weekdayName(date)}, not
-                                      the usual {meeting.day.replace(/s$/, "")}.
-                                    </p>
-                                  );
-                                })}
-                            </dd>
-                          </dl>
-                        </div>
-                      )
-                    );
-                  })}
-                  {club.registerUrl &&
-                    club.meetings.some((m) =>
-                      m.dates.some((d) => d >= today),
-                    ) && (
-                      <a
-                        href={club.registerUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="btn btn-rust mt-auto self-start"
-                      >
-                        Register for {club.name} →
-                      </a>
-                    )}
+                                {upcoming
+                                  .filter((d) => weekday(d) !== meeting.weekday)
+                                  .map((date) => {
+                                    const { month, day } = dateParts(date);
+                                    return (
+                                      <p
+                                        key={date}
+                                        className="mt-2 text-[14px] italic text-rust"
+                                      >
+                                        {month} {day} is a {weekdayName(date)},
+                                        not the usual{" "}
+                                        {meeting.day.replace(/s$/, "")}.
+                                      </p>
+                                    );
+                                  })}
+                              </dd>
+                            </dl>
+                            {meeting.registerUrl && (
+                              <a
+                                href={meeting.registerUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="btn btn-rust mt-4"
+                              >
+                                Register for {club.name},{" "}
+                                {audiences[
+                                  meeting.audience
+                                ].label.toLowerCase()}{" "}
+                                →
+                              </a>
+                            )}
+                          </div>
+                        )
+                      );
+                    })}
                 </div>
               </div>
             </article>
@@ -294,14 +330,11 @@ export default function AfterSchoolClubsPage() {
         <div className="tape relative max-w-[380px] -rotate-[0.7deg] border border-ink/18 bg-card px-6 pt-6 pb-5 shadow-[3px_4px_0_rgba(56,52,42,0.12)] max-md:mx-auto">
           <h3 className="text-[19px] font-bold">{program.inquiry}</h3>
           <p className="mt-2 text-[15px] leading-relaxed text-ink-soft">
-            Register above for the dates you want; each club&rsquo;s page on
-            Givebutter has a ticket for every session. Not sure which club
-            fits? We&rsquo;re happy to help.
+            Register above for the club group you want. Registration and payment
+            happen on Sawyer, where you can pay in full or in five payments. Not
+            sure which club fits? We&rsquo;re happy to help.
           </p>
-          <Link
-            href="/contact"
-            className="btn btn-blue mt-4"
-          >
+          <Link href="/contact" className="btn btn-blue mt-4">
             Get in touch →
           </Link>
         </div>

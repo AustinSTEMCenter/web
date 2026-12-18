@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { startTransition, useActionState, useMemo, useState } from "react";
 import {
   requestFieldTrip,
@@ -85,6 +86,22 @@ export function FieldTripBooking({
     );
   }
 
+  // the spring dates have all passed or filled, and none are scheduled after
+  if (openDays.size === 0) {
+    return (
+      <div className="mt-10 max-w-[560px] border border-ink/18 bg-card px-7 py-6 shadow-[2px_3px_0_rgba(56,52,42,0.1)]">
+        <p className="text-[16px] leading-relaxed">
+          There are no open field trip dates right now. Our next dates
+          aren&rsquo;t scheduled yet, so{" "}
+          <Link href="/contact" className="text-link">
+            get in touch
+          </Link>{" "}
+          and we&rsquo;ll help you plan a visit.
+        </p>
+      </div>
+    );
+  }
+
   return (
     <form
       // submitted by hand rather than via `action` so React doesn't reset
@@ -112,7 +129,7 @@ export function FieldTripBooking({
 
       {/* calendar, then the picked day's sessions */}
       <fieldset className="min-w-0">
-        <legend className={stepClass}>Pick a date &amp; session</legend>
+        <legend className={stepClass}>Pick a date &amp; trip</legend>
         <div className="tape relative mt-6 -rotate-[0.4deg] border border-ink/18 bg-card px-5 pt-7 pb-5 shadow-[3px_4px_0_rgba(56,52,42,0.12)] max-sm:px-3">
           <div className="flex items-center justify-between">
             <MonthButton
@@ -175,7 +192,7 @@ export function FieldTripBooking({
           )}
           <div
             role="radiogroup"
-            aria-label="Session and start time"
+            aria-label="Trip and time slot"
             className="mt-3 space-y-3"
           >
             {fieldTripExperiences.map((e) => (
@@ -232,6 +249,15 @@ export function FieldTripBooking({
               />
             </label>
           </div>
+          {experience?.capacity && (
+            <p className="mt-2 text-[14px] italic text-ink-soft">
+              {experience.name} takes up to {experience.capacity} students per
+              slot.{" "}
+              {experience.hours <= 3
+                ? "Bigger group? Say so in the notes and we’ll split it across the morning and afternoon slots."
+                : "Bigger group? Say so in the notes and we’ll work out a plan with you."}
+            </p>
+          )}
           <label className={`${labelClass} mt-4`}>
             <span className="font-semibold">Grade level(s)</span>
             <input
@@ -287,7 +313,7 @@ export function FieldTripBooking({
           <p className="font-hand text-[22px] leading-snug text-brand-blue">
             {date && time && experience
               ? `${experience.name} · ${formatDate(date)} · ${formatTime(time)}`
-              : "no session picked yet"}
+              : "no trip picked yet"}
           </p>
           {(missingSlot || state.status === "error") && (
             <p
@@ -295,7 +321,7 @@ export function FieldTripBooking({
               className="mt-3 border-l-[3px] border-rust bg-rust/5 px-3 py-2.5 text-[15px] text-rust"
             >
               {missingSlot
-                ? "Pick a date and a session time on the calendar first."
+                ? "Pick a date, a trip, and a time slot first."
                 : state.status === "error" && state.message}
             </p>
           )}

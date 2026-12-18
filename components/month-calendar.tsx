@@ -32,13 +32,13 @@ const COMPACT = "(max-width: 960px)";
 
 type ProgramFilter = "all" | CalendarKind;
 type AudienceFilter = "all" | ClubAudience;
-type MarkerKind = "lab" | ClubAudience | "event";
+type MarkerKind = "class" | ClubAudience | "event";
 
 const markerKind = (item: CalendarItem): MarkerKind =>
   item.kind === "club" ? (item.audience ?? "after-school") : item.kind;
 
 const KINDS: Record<MarkerKind, { label: string; long: string }> = {
-  lab: { label: "Lab", long: "Lab" },
+  class: { label: "Class", long: "Class" },
   "after-school": { label: "After-school", long: "Club · after-school" },
   homeschool: { label: "Homeschool", long: "Club · homeschool" },
   event: { label: "Event", long: "Event" },
@@ -50,7 +50,7 @@ const PROGRAM_FILTERS: {
   marker?: MarkerKind;
 }[] = [
   { value: "all", label: "Everything" },
-  { value: "lab", label: "Labs", marker: "lab" },
+  { value: "class", label: "Classes", marker: "class" },
   { value: "club", label: "STEM Clubs", marker: "after-school" },
   { value: "event", label: "Events", marker: "event" },
 ];
@@ -64,6 +64,10 @@ const AUDIENCE_FILTERS: {
   { value: "after-school", label: "After-school", marker: "after-school" },
   { value: "homeschool", label: "Homeschool", marker: "homeschool" },
 ];
+
+/** handwritten notes about a homeschool item are purple, like its marker */
+const noteColor = (item: CalendarItem) =>
+  item.audience === "homeschool" ? "text-ring-purple" : "text-brand-blue";
 
 /** "2026-12-03" → "Dec 3" */
 const shortDate = (date: string) => {
@@ -91,9 +95,9 @@ function Marker({
   className?: string;
 }) {
   const shape = {
-    lab: "bg-brand-blue",
+    class: "bg-brand-blue",
     "after-school": "rounded-full bg-ring-teal",
-    homeschool: "rounded-full border-[2.5px] border-ring-teal bg-card",
+    homeschool: "rounded-full border-[2.5px] border-ring-purple bg-card",
     event: "rotate-45 scale-90 bg-gold",
   }[kind];
   return (
@@ -217,11 +221,12 @@ function FilterChip({
 }
 
 const CHIP_COLORS: Record<MarkerKind, string> = {
-  lab: "border-l-brand-blue bg-brand-blue/13 hover:shadow-[2px_2px_0_rgba(56,52,42,0.4)]",
+  class:
+    "border-l-brand-blue bg-brand-blue/13 hover:shadow-[2px_2px_0_rgba(56,52,42,0.4)]",
   "after-school":
     "border-l-ring-teal bg-ring-teal/17 hover:shadow-[2px_2px_0_rgba(56,52,42,0.4)]",
   homeschool:
-    "border-l-ring-teal bg-card shadow-[inset_0_0_0_1.5px_#1cc2a0] hover:shadow-[inset_0_0_0_1.5px_#1cc2a0,2px_2px_0_rgba(56,52,42,0.4)]",
+    "border-l-ring-purple bg-card shadow-[inset_0_0_0_1.5px_#8e5283] hover:shadow-[inset_0_0_0_1.5px_#8e5283,2px_2px_0_rgba(56,52,42,0.4)]",
   event: "border-l-gold bg-gold/26 hover:shadow-[2px_2px_0_rgba(56,52,42,0.4)]",
 };
 
@@ -289,7 +294,9 @@ function Detail({
         {[longDate(item.date), item.group].filter(Boolean).join(" · ")}
       </p>
       {item.note && (
-        <p className="mt-1 font-hand text-[20px] leading-[1.15] text-brand-blue">
+        <p
+          className={`mt-1 font-hand text-[20px] leading-[1.15] ${noteColor(item)}`}
+        >
           {item.note}
         </p>
       )}
@@ -359,8 +366,20 @@ export function MonthCalendar({
     todayInAustin,
     () => serverToday,
   );
-  const monthFor = (date: string) =>
-    months.includes(date.slice(0, 7)) ? date.slice(0, 7) : months[0];
+  // open on the month of the next thing on the calendar, so a month with
+  // nothing left in it doesn't greet visitors with an empty grid
+  const monthFor = (date: string) => {
+    const next = items.reduce<string | undefined>(
+      (soonest, item) =>
+        item.date >= date && (!soonest || item.date < soonest)
+          ? item.date
+          : soonest,
+      undefined,
+    );
+    for (const m of [next?.slice(0, 7), date.slice(0, 7)])
+      if (m && months.includes(m)) return m;
+    return months[0];
+  };
   const [month, setMonth] = useState(() => monthFor(today));
   const [program, setProgram] = useState<ProgramFilter>("all");
   const [audience, setAudience] = useState<AudienceFilter>("all");
@@ -518,7 +537,10 @@ export function MonthCalendar({
 
   const matches = (item: CalendarItem) =>
     (program === "all" || item.kind === program) &&
-    (audience === "all" || item.kind !== "club" || item.audience === audience);
+    (audience === "all" ||
+      item.audience === audience ||
+      // classes and events with no audience are open to everyone
+      (item.kind !== "club" && item.audience === undefined));
   const shown = items.filter(
     (item) => item.date.startsWith(month) && matches(item),
   );
@@ -691,7 +713,7 @@ export function MonthCalendar({
                 id="filter-audience"
                 className="mr-0.5 font-hand text-[21px] leading-none text-brand-blue"
               >
-                club times for
+                times for
               </span>
               {AUDIENCE_FILTERS.map(({ value, label, marker }) => (
                 <FilterChip
@@ -709,8 +731,9 @@ export function MonthCalendar({
               id="filter-hint"
               className="basis-full text-[13.5px] italic text-ink-soft max-sm:hidden"
             >
-              Each club meets twice a week: once after school, once during the
-              day for homeschoolers. Labs and events are open to everyone.
+              Clubs meet once a week, after school or during the day for
+              homeschoolers. Classes and events are open to everyone, with
+              daytime homeschool classes on Wednesdays.
             </p>
           </div>
 
@@ -852,11 +875,19 @@ export function MonthCalendar({
                                       <span className="mt-px block text-[12px] italic text-ink-soft min-[961px]:max-[1099px]:text-[11.5px]">
                                         {item.time ?? "time TBD"}
                                       </span>
-                                      {item.chipNote && (
-                                        <span className="mt-px block font-hand text-[16px] leading-[1.05] text-brand-blue">
-                                          {item.chipNote}
-                                        </span>
-                                      )}
+                                      {item.chipNote &&
+                                        (item.kind === "class" &&
+                                        item.audience === "homeschool" ? (
+                                          <span className="mt-1 inline-block rounded-[2px] bg-ring-purple px-1 py-[3px] font-sans text-[10px] leading-none font-semibold tracking-[0.06em] text-paper uppercase">
+                                            {item.chipNote}
+                                          </span>
+                                        ) : (
+                                          <span
+                                            className={`mt-px block font-hand text-[16px] leading-[1.05] ${noteColor(item)}`}
+                                          >
+                                            {item.chipNote}
+                                          </span>
+                                        ))}
                                     </button>
                                   </li>
                                 );
@@ -920,13 +951,13 @@ export function MonthCalendar({
               >
                 key —
               </li>
-              {(["lab", "after-school", "homeschool", "event"] as const).map(
+              {(["class", "after-school", "homeschool", "event"] as const).map(
                 (kind) => (
                   <li key={kind} className="inline-flex items-center gap-[7px]">
                     <Marker kind={kind} />
                     {
                       {
-                        lab: "Labs",
+                        class: "Classes",
                         "after-school": "Clubs, after-school",
                         homeschool: "Clubs, homeschool",
                         event: "Events",
@@ -1146,7 +1177,9 @@ export function MonthCalendar({
                                     .join(" · ")}
                                 </span>
                                 {item.note && (
-                                  <span className="block font-hand text-[18px] leading-[1.15] text-brand-blue">
+                                  <span
+                                    className={`block font-hand text-[18px] leading-[1.15] ${noteColor(item)}`}
+                                  >
                                     {item.note}
                                   </span>
                                 )}

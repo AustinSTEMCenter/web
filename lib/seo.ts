@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { site } from "@/lib/data/site";
 
 const defaultDescription =
-  "A nonprofit STEM center in Austin, TX, with hands-on labs, clubs, field trips, and summer camps for students, schools, and families.";
+  "A nonprofit STEM center in Austin, TX, with hands-on classes, clubs, field trips, and summer camps for students, schools, and families.";
 
 /**
  * Open Graph fields every page shares. A page that sets its own `openGraph`

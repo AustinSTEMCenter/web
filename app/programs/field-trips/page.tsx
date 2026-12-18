@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/programs/field-trips" },
   title: "STEM Field Trips for Schools",
   description:
-    "Immersive, hands-on STEM field trips for elementary, middle, and high school groups at the Austin STEM Center.",
+    "Hands-on STEM field trips for school groups, ages 8–18, at the Austin STEM Center: a guided tour with a caliper-building activity, plus an optional class. From $10 a student.",
 };
 
 // refresh open dates hourly (and pick up the company calendar once connected)
@@ -24,8 +24,9 @@ export default async function FieldTripsPage() {
         <NoteCard flat className="max-w-[680px]">
           <SectionHeading>Plan a field trip.</SectionHeading>
           <p className="mt-3 text-[17px] text-ink-soft">
-            Pick an open date, choose a session and start time, and tell us
-            about your group. We&rsquo;ll follow up by email to confirm.
+            Pick an open Tuesday or Thursday, choose a trip and a morning or
+            afternoon slot, and tell us about your group. We&rsquo;ll follow
+            up by email to confirm.
           </p>
         </NoteCard>
         <FieldTripBooking availability={availability} />
