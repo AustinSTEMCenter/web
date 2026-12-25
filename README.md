@@ -49,7 +49,8 @@ Useful commands:
 | Command        | What it does                                                   |
 | -------------- | -------------------------------------------------------------- |
 | `pnpm dev`     | Run the site locally with hot reload                           |
-| `pnpm lint`    | Run ESLint (Next.js + TypeScript rules). Run before opening a PR |
+| `pnpm lint`    | Run ESLint (Next.js + TypeScript rules) while you work. Results are cached in `node_modules/.cache/eslint`, so a repeat run only checks changed files |
+| `pnpm lint:fresh` | Run ESLint on every file, ignoring the cache. Run before opening a PR, and after upgrading dependencies or adding a page |
 | `pnpm build`   | Production build. Vercel runs this on deploy; run it locally if you touched config or data loading |
 | `pnpm start`   | Serve the production build locally (after `pnpm build`)        |
 | `pnpm exec tsc --noEmit` | Type-check without building                          |
@@ -161,7 +162,7 @@ URL, footer blurb, and the **header navigation links**) live in `lib/data/site.t
 ## How to make common edits
 
 Every edit follows the same loop: make a branch, change the file, check it at
-http://localhost:3000, run `pnpm lint`, open a PR, merge. See
+http://localhost:3000, run `pnpm lint:fresh`, open a PR, merge. See
 [Making changes and deploying](#making-changes-and-deploying) for the branch rules.
 
 ### Change wording on a page
@@ -302,7 +303,7 @@ run `vercel link` once, then `vercel env pull`.
    create a branch named for the change (`about-team-photos`, `waivers`,
    `fix-404-page`).
 2. Make your edits and check them locally with `pnpm dev`.
-3. Run `pnpm lint` (and `pnpm build` if you touched config, data loading, or
+3. Run `pnpm lint:fresh` (and `pnpm build` if you touched config, data loading, or
    dependencies). A broken build means a failed deploy.
 4. Push the branch and open a pull request on GitHub. Vercel posts a
    **preview URL** on the PR. Open it and click through the pages you changed.
