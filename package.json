@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint --cache --cache-location node_modules/.cache/eslint/.eslintcache --cache-strategy content",
+    "lint:fresh": "eslint"
   },
   "dependencies": {
     "@vercel/analytics": "^2.0.1",
